@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0D0B08">
+<title>Publicação de artigos | AF Advogados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D0B08'/%3E%3Ctext x='9' y='43' font-family='Arial,sans-serif' font-size='30' fill='%23FBF7F1'%3EAF%3C/text%3E%3Cline x1='54' y1='12' x2='46' y2='52' stroke='%23C2A270' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="tela-login" class="login" hidden>
+  <form id="form-login" class="login-card" novalidate>
+    <div class="brand" aria-label="AF Advogados">
+      <span class="brand-af" aria-hidden="true">AF</span>
+      <svg class="brand-slash" viewBox="0 0 13 40" aria-hidden="true"><line x1="11.5" y1="0" x2="2.5" y2="40"/><line x1="13" y1="4" x2="5.5" y2="38" stroke-width=".7"/></svg>
+      <span class="brand-txt" aria-hidden="true"><b>ADVOGADOS</b><small>ADVOCACIA BANCÁRIA</small></span>
+    </div>
+    <h1>Área de publicação</h1>
+    <p class="dica">Acesso restrito ao escritório.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn">Entrar</button>
+    <p id="login-erro" class="msg-erro" role="alert"></p>
+  </form>
+</div>
+
+<!-- ============ APLICAÇÃO ============ -->
+<div id="app" hidden>
+  <header class="topo">
+    <div class="topo-in">
+      <div class="brand brand--sm" aria-label="AF Advogados">
+        <span class="brand-af" aria-hidden="true">AF</span>
+        <svg class="brand-slash" viewBox="0 0 13 40" aria-hidden="true"><line x1="11.5" y1="0" x2="2.5" y2="40"/><line x1="13" y1="4" x2="5.5" y2="38" stroke-width=".7"/></svg>
+        <span class="topo-t">Publicação de artigos</span>
+      </div>
+      <div class="topo-acoes">
+        <span id="modo" class="selo" hidden></span>
+        <a id="ver-site" href="/" target="_blank" rel="noopener" class="link">Ver site</a>
+        <button id="sair" type="button" class="link">Sair</button>
+      </div>
+    </div>
+    <div class="abas" role="tablist" aria-label="Seções">
+      <button type="button" role="tab" id="tab-novo" aria-controls="painel-novo" aria-selected="true">Novo artigo</button>
+      <button type="button" role="tab" id="tab-lista" aria-controls="painel-lista" aria-selected="false" tabindex="-1">Artigos</button>
+      <button type="button" role="tab" id="tab-prompt" aria-controls="painel-prompt" aria-selected="false" tabindex="-1">Prompt do ChatGPT</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+
+    <!-- ---------- NOVO / EDITAR ---------- -->
+    <section id="painel-novo" role="tabpanel" aria-labelledby="tab-novo">
+      <div id="editando" class="faixa" hidden>
+        <span>Editando: <b id="editando-t"></b></span>
+        <button type="button" id="cancelar-edicao" class="link">Cancelar edição</button>
+      </div>
+
+      <div id="resultado" class="msg-ok" role="status" hidden></div>
+
+      <div class="cartao" id="cartao-colar">
+        <h2><span class="num">1</span> Cole o artigo do ChatGPT</h2>
+        <p class="dica">No ChatGPT, peça <b>“gerar bloco”</b>, clique em <b>Copiar</b> no bloco e cole aqui. Os campos abaixo são preenchidos sozinhos.</p>
+        <label for="colar" class="sr-only">Bloco do artigo</label>
+        <textarea id="colar" rows="6" spellcheck="false" placeholder="---&#10;titulo: ...&#10;resumo: ...&#10;categoria: ...&#10;---&#10;Texto do artigo..."></textarea>
+        <div class="linha">
+          <button type="button" id="btn-preencher" class="btn btn--sec">Preencher campos</button>
+          <span id="colar-msg" class="dica" role="status"></span>
+        </div>
+      </div>
+
+      <form id="form-artigo" class="cartao" novalidate>
+        <h2><span class="num">2</span> Confira os dados</h2>
+
+        <div class="campo">
+          <label for="titulo">Título <span class="cont" id="c-titulo"></span></label>
+          <input id="titulo" type="text" maxlength="140" required>
+        </div>
+        <div class="campo">
+          <label for="resumo">Resumo <span class="cont" id="c-resumo"></span></label>
+          <textarea id="resumo" rows="2" maxlength="300" required></textarea>
+          <small>Aparece no Google, no WhatsApp e nos cards do site.</small>
+        </div>
+        <div class="grade">
+          <div class="campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" required></select>
+          </div>
+          <div class="campo">
+            <label for="data">Data</label>
+            <input id="data" type="date" required>
+          </div>
+          <div class="campo">
+            <label for="autor">Autor</label>
+            <input id="autor" type="text" value="AF Advogados">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="texto">Texto do artigo</label>
+          <textarea id="texto" rows="18" required></textarea>
+          <small>Use <code>## </code> para subtítulos, <code>- </code> para listas e <code>**texto**</code> para negrito.</small>
+        </div>
+
+        <h2><span class="num">3</span> Imagem de capa <span class="opc">(opcional)</span></h2>
+        <div class="capa">
+          <div class="capa-previa" id="capa-box">
+            <img id="capa-img" alt="" hidden>
+            <span id="capa-vazia">Sem imagem: o site usa a foto padrão da categoria.</span>
+          </div>
+          <div class="capa-campos">
+            <label for="imagem" class="btn btn--sec btn--arquivo">Escolher imagem</label>
+            <input id="imagem" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+            <button type="button" id="remover-imagem" class="link" hidden>Remover imagem</button>
+            <small>JPG, PNG ou WebP, de preferência horizontal. O tamanho é ajustado sozinho.</small>
+            <div class="campo">
+              <label for="imagem_alt">Descrição da imagem <span class="opc">(obrigatória se houver imagem)</span></label>
+              <input id="imagem_alt" type="text" maxlength="200">
+            </div>
+            <div class="campo">
+              <label for="imagem_credito">Crédito <span class="opc">(opcional)</span></label>
+              <input id="imagem_credito" type="text" maxlength="120" placeholder="Ex.: Ilustração gerada por IA">
+            </div>
+          </div>
+        </div>
+
+        <div id="erros" class="msg-erro-box" role="alert" hidden>
+          <b>Corrija antes de publicar:</b>
+          <ul></ul>
+        </div>
+
+        <div class="acoes">
+          <button type="button" id="btn-previa" class="btn btn--sec">Pré-visualizar</button>
+          <button type="button" id="btn-rascunho" class="btn btn--sec">Salvar como rascunho</button>
+          <button type="button" id="btn-publicar" class="btn">Publicar no site</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ---------- LISTA ---------- -->
+    <section id="painel-lista" role="tabpanel" aria-labelledby="tab-lista" hidden>
+      <div class="cartao">
+        <div class="linha linha--entre">
+          <h2>Artigos</h2>
+          <button type="button" id="atualizar-lista" class="btn btn--sec btn--peq">Atualizar</button>
+        </div>
+        <div id="lista-msg" class="msg-ok" role="status" hidden></div>
+        <table class="tabela" id="tabela" hidden>
+          <thead><tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Data</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="lista-vazia" class="dica" hidden>Nenhum artigo ainda.</p>
+      </div>
+    </section>
+
+    <!-- ---------- PROMPT ---------- -->
+    <section id="painel-prompt" role="tabpanel" aria-labelledby="tab-prompt" hidden>
+      <div class="cartao">
+        <h2>Prompt do ChatGPT</h2>
+        <ol class="passos">
+          <li>Copie o texto abaixo e cole no começo de uma conversa nova no ChatGPT.</li>
+          <li>Diga o tema do artigo e peça os ajustes que quiser.</li>
+          <li>Quando estiver bom, escreva <b>“gerar bloco”</b>, copie o bloco e cole na aba <b>Novo artigo</b>.</li>
+        </ol>
+        <label for="prompt" class="sr-only">Texto do prompt</label>
+        <textarea id="prompt" rows="16" readonly></textarea>
+        <div class="linha">
+          <button type="button" id="copiar-prompt" class="btn">Copiar prompt</button>
+          <span id="prompt-msg" class="dica" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ PRÉ-VISUALIZAÇÃO ============ -->
+<div id="previa" class="previa" role="dialog" aria-modal="true" aria-labelledby="previa-t" hidden>
+  <div class="previa-barra">
+    <div>
+      <b id="previa-t">Pré-visualização</b>
+      <span id="previa-status" class="dica">É assim que o artigo vai aparecer no site.</span>
+    </div>
+    <div class="linha">
+      <button type="button" id="previa-voltar" class="btn btn--sec btn--peq">Voltar e editar</button>
+      <button type="button" id="previa-publicar" class="btn btn--peq">Publicar no site</button>
+    </div>
+  </div>
+  <iframe id="previa-frame" title="Pré-visualização do artigo"></iframe>
+</div>
+
+<div id="carregando" class="carregando" hidden><span>Aguarde…</span></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

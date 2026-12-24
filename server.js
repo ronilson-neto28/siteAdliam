@@ -52,7 +52,7 @@ if (MODO === 'github' && !process.env.GITHUB_TOKEN) {
 const publicador = criarPublicador({
   root: ROOT,
   siteUrl: SITE_URL,
-  chave: process.env.PUBLICADOR_CHAVE || '',
+  senha: process.env.ADMIN_SENHA || '',
   modo: MODO,
   github: {
     token: process.env.GITHUB_TOKEN,
@@ -105,6 +105,7 @@ const servidor = http.createServer((req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return publicador.tratar(req, res, url);
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       return res.end();
@@ -143,7 +144,7 @@ servidor.on('error', (e) => {
 
 servidor.listen(PORT, '0.0.0.0', () => {
   console.log(`\n  Site rodando em http://localhost:${PORT}${WATCH ? '  (atualiza sozinho ao salvar arquivos)' : ''}`);
-  console.log(`  Publicador: modo ${MODO}${process.env.PUBLICADOR_CHAVE ? '' : ' — DESATIVADO (defina PUBLICADOR_CHAVE)'}\n`);
+  console.log(`  Área de publicação: ${process.env.ADMIN_SENHA ? `http://localhost:${PORT}/admin/ (modo ${MODO})` : 'DESATIVADA (defina ADMIN_SENHA)'}\n`);
 });
 
 // Uso local: gera o site de novo quando algo muda

@@ -8,9 +8,9 @@
    Var.: SITE_URL=https://seudominio.com.br  (canonical, sitemap, Open Graph)
    ========================================================= */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIAS, NOME_SLUG, IMG_MAX_KB, parseArquivo, validar, ehRascunho } from './artigos-lib.mjs';
+import { CATEGORIAS, NOME_SLUG, IMG_MAX_KB, parseArquivo, validar, ehRascunho, categoriaCanonica, hoje } from './artigos-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const POSTS_DIR = join(ROOT, 'conteudo', 'artigos');
@@ -404,13 +404,37 @@ function escrever(rel, conteudo) {
   writeFileSync(f, conteudo);
 }
 
+/* ---------------------------------------------------------
+   Prévia (usada pela página /admin): mesma página do site
+   --------------------------------------------------------- */
+export function previaArtigo(meta, corpo, imagemSrc) {
+  const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const cat = categoriaCanonica(meta.categoria) || String(meta.categoria || '');
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(meta.data || '') ? meta.data : hoje();
+  const palavras = String(corpo || '').split(/\s+/).filter(Boolean).length;
+  const a = {
+    slug: 'previa',
+    titulo: meta.titulo || '(sem título)',
+    resumo: meta.resumo || '',
+    data,
+    categoria: cat,
+    autor: meta.autor || 'AF Advogados',
+    imagem: imagemSrc || `/img/${CATEGORIAS[cat] || 'escritorio.webp'}`,
+    capa: imagemSrc ? { alt: meta.imagem_alt || '', credito: meta.imagem_credito || '' } : null,
+    leitura: Math.max(1, Math.round(palavras / 200)),
+    html: markdown(corpo || ''),
+  };
+  return paginaArtigo(a, [], layoutInterno(index, true));
+}
+
+export function gerarSite() {
 const t0 = Date.now();
 const artigos = carregarArtigos();
 const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
 
 try { rmSync(OUT, { recursive: true, force: true }); } catch { /* arquivo em uso (Windows): sobrescreve */ }
 mkdirSync(OUT, { recursive: true });
-for (const dir of ['css', 'js', 'img', 'video']) {
+for (const dir of ['css', 'js', 'img', 'video', 'admin']) {
   if (existsSync(join(ROOT, dir))) cpSync(join(ROOT, dir), join(OUT, dir), { recursive: true });
 }
 
@@ -429,7 +453,7 @@ for (const a of artigos) escrever(`artigos/${a.slug}/index.html`, paginaArtigo(a
 escrever('404.html', pagina404(layout));
 
 // robots.txt e sitemap.xml (sitemap só com SITE_URL definido)
-escrever('robots.txt', `User-agent: *\nAllow: /\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
+escrever('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n${SITE_URL ? `\nSitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
 if (SITE_URL) {
   const urls = [
     { loc: '/', lastmod: artigos[0]?.data },
@@ -444,3 +468,7 @@ ${urls.map((u) => `  <url><loc>${SITE_URL}${u.loc}</loc>${u.lastmod ? `<lastmod>
 }
 
 console.log(`✔ Site gerado em dist/ — ${artigos.length} artigo(s) — ${Date.now() - t0} ms${SITE_URL ? '' : ' (sem SITE_URL: sitemap e canonical desativados)'}`);
+}
+
+// Executado direto (node scripts/build.mjs): gera o site
+if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) gerarSite();
