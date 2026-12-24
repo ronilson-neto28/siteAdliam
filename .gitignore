@@ -10,3 +10,5 @@ Thumbs.db
 
 # Video de referencia de layout (nao faz parte do site)
 video/20261215-0307-06.8712515.mp4
+dist/
+!.env.example

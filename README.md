@@ -1,45 +1,40 @@
 # AF Advogados | Site Institucional
 
-Site institucional one-page do escritório **AF Advogados — Advocacia Bancária** (Santarém — PA).
-
-Feito em HTML, CSS e JavaScript puros, sem frameworks nem etapa de build.
+Site institucional one-page do escritório **AF Advogados — Advocacia Bancária** (Santarém — PA), com seção de artigos publicada a partir de arquivos de texto e um Publicador usado pelo GPT do escritório.
 
 ## Estrutura
 
 ```
-index.html        página única
-css/style.css     estilos (paleta preto quente / creme / dourado, Red Hat Display)
-js/main.js        interações e animações
-img/              imagens em WebP
-video/logo-loop.mp4   animação da logo (seção Sobre)
+index.html              página inicial (com marcadores layout:* e artigos:*)
+css/ js/ img/ video/    estilos, scripts, imagens e vídeo do site
+conteudo/artigos/       um arquivo .md por artigo (+ imagens/), ver _modelo.md
+scripts/build.mjs       gera o site em dist/ (páginas dos artigos, lista, cards, sitemap)
+scripts/artigos-lib.mjs regras dos artigos (usadas pelo build e pelo Publicador)
+api/publicador.mjs      API /api/* usada pelo GPT para publicar artigos
+server.js               serve dist/ e a API (Railway e uso local)
+gpt/                    instruções do GPT e guia de configuração (CONFIGURAR.md)
 ```
 
-## Seções
-
-| Âncora | Seção |
-|---|---|
-| `#inicio` | Hero: troca das áreas de atuação (automática a cada 6 s, com pausa) |
-| `#sobre` | Quem somos |
-| `#areas` | 8 áreas de atuação em cards |
-| `#diferenciais` | Área em destaque (Golpes e Fraudes Financeiras) e diferenciais |
-| `#socios` | Sócio fundador |
-| `#contato` | WhatsApp, telefone, e-mail, endereço com mapa e formulário (envia pelo WhatsApp) |
-
-## Recursos
-
-- Seções empilhadas em "folha" no desktop (hero → sobre → áreas → destaque), desligadas no celular e com `prefers-reduced-motion`.
-- Revelação de títulos linha a linha, fotos com `clip-path`, contadores e cards de vidro.
-- Menu com destaque deslizante; menu em tela cheia no celular; botão de WhatsApp fixo no celular.
-- O conteúdo aparece mesmo se o JavaScript falhar.
-- Navegação por teclado, textos alternativos e HTML semântico.
-
-## Rodar localmente
-
-Abra o `index.html` no navegador ou sirva a pasta com qualquer servidor estático, por exemplo:
+## Comandos
 
 ```bash
-npx serve .
+npm install      # instala dependências (sharp)
+npm run dev      # local: gera o site, serve em http://localhost:5500 e atualiza ao salvar
+npm run build    # só gera dist/
+npm start        # produção (Railway): serve dist/ e a API
 ```
+
+## Variáveis de ambiente
+
+Veja `.env.example`. Em produção (Railway): `SITE_URL`, `PUBLICADOR_MODO=github`, `PUBLICADOR_CHAVE`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH`.
+Sem `PUBLICADOR_CHAVE`, a API fica desativada e o site funciona normalmente.
+
+## Artigos
+
+- Cada artigo é `conteudo/artigos/<endereco>.md`, com bloco de dados (título, resumo, data, categoria, imagem…) e texto em Markdown.
+- Artigo com erro não é publicado: o build falha e a versão anterior continua no ar.
+- `rascunho: true` mantém o artigo salvo e fora do site.
+- O GPT "AF Artigos" publica pelo Publicador; cada publicação é um commit neste repositório. Configuração em [gpt/CONFIGURAR.md](gpt/CONFIGURAR.md).
 
 ## Contato
 

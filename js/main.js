@@ -56,6 +56,7 @@
   var menuLinks = $$('.menu a');
   var ind = $('.menu-ind');
   var current = null;
+  var heroVisible = true;
   var ticking = false;
 
   function onScroll() {
@@ -76,10 +77,10 @@
       }
     }
 
-    // seção ativa = última cujo topo passou de 35% da tela
-    var active = sections[0].id;
+    // seção ativa = última cujo topo passou de 35% da tela (só na home)
+    var active = sections.length ? sections[0].id : null;
     sections.forEach(function (s) { if (tops[s.id] <= y + vh * 0.35) active = s.id; });
-    if (active !== current) {
+    if (active && active !== current) {
       current = active;
       menuLinks.forEach(function (a) {
         if (a.getAttribute('href') === '#' + active) a.setAttribute('aria-current', 'true');
@@ -203,7 +204,7 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     groups.forEach(function (g) { if (g !== heroGroup) io.observe(g); });
-    setTimeout(function () { heroGroup.classList.add('in'); }, 120);
+    if (heroGroup) setTimeout(function () { heroGroup.classList.add('in'); }, 120);
   } else {
     groups.forEach(function (g) { g.classList.add('in'); });
   }
@@ -239,6 +240,7 @@
      Hero: troca de áreas (clique, setas, teclado, automático 6s)
      --------------------------------------------------------- */
   var tabs = $$('.hero-pills [role="tab"]');
+  if (tabs.length) (function () {
   var descBox = $('#hero-panel');
   var descT = $('#hero-desc-t');
   var descP = $('#hero-desc-p');
@@ -250,7 +252,7 @@
   var pauseBtn = $('#hero-pause');
   var DUR = 6000;
   var idx = 0, elapsed = 0, last = 0;
-  var userPaused = reduce, hovering = false, heroVisible = true;
+  var userPaused = reduce, hovering = false;
   var swapT;
 
   tot.textContent = pad2(tabs.length);
@@ -332,6 +334,7 @@
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+  })();
 
   /* ---------------------------------------------------------
      Áreas: setas do carrossel no celular
@@ -341,8 +344,10 @@
     var li = list.querySelector('li');
     list.scrollBy({ left: dir * (li.offsetWidth + 14), behavior: reduce ? 'auto' : 'smooth' });
   }
-  $('#areas-prev').addEventListener('click', function () { step(-1); });
-  $('#areas-next').addEventListener('click', function () { step(1); });
+  if (list) {
+    $('#areas-prev').addEventListener('click', function () { step(-1); });
+    $('#areas-next').addEventListener('click', function () { step(1); });
+  }
 
   /* ---------------------------------------------------------
      Vídeo da logo: pausa fora da tela e com movimento reduzido
