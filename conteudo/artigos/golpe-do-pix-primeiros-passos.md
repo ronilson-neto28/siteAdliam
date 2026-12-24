@@ -7,6 +7,7 @@ autor: AF Advogados
 imagem: golpe-do-pix-capa.webp
 imagem_alt: Celular sobre a mesa mostrando uma transferência por Pix concluída e um aviso para quem não reconhece a transação
 imagem_credito: Ilustração: AF Advogados
+rascunho: true
 ---
 Golpes envolvendo o Pix, como a falsa central de atendimento, o falso parente pedindo dinheiro ou o boleto e o QR Code adulterados, se tornaram frequentes. Quando a transferência já foi feita, agir com rapidez e guardar as provas faz diferença.
 
