@@ -7,6 +7,7 @@ autor: AF Advogados
 imagem: nova-escala-5x2-entenda-o-fim-da-escala-6x1-e-os-direitos-dos-capa.webp
 imagem_alt: meramente ilustrativa
 imagem_credito: gerado por ia
+rascunho: true
 ---
 ## O que é a nova escala 5x2?
 
